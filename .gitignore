@@ -8,5 +8,5 @@ android/build/
 android/app/build/
 android/local.properties
 
-# APK für den Download wird vom Workflow erzeugt und committet
-!dist/loki-messenger.apk
+# APK liegt nur im GitHub-Release, nicht im FreeMilk-Projekt
+dist/

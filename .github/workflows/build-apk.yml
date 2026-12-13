@@ -61,18 +61,6 @@ jobs:
               --notes "Direkter Download der aktuellen Loki-Messenger-APK."
           fi
 
-      - name: APK für die Website committen
-        run: |
-          git config user.name "loki-apk"
-          git config user.email "loki-apk@users.noreply.github.com"
-          git add -f dist/loki-messenger.apk
-          if git diff --cached --quiet; then
-            echo "APK unverändert"
-          else
-            git commit -m "Aktuelle APK für den Download [skip ci]"
-            git push
-          fi
-
   server:
     runs-on: ubuntu-latest
     steps:
@@ -147,20 +135,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/download-artifact@v4
-        with:
-          name: loki-messenger-apk
-          path: dist
-
       - uses: actions/configure-pages@v5
         with:
           enablement: true
 
       - name: Website zusammenstellen
         run: |
-          mkdir -p site/dist
+          mkdir -p site
           cp index.html app.html app.js license.js styles.css landing.css manifest.webmanifest icon.svg kaufen.html site/
-          cp dist/loki-messenger.apk site/dist/loki-messenger.apk
 
       - uses: actions/upload-pages-artifact@v3
         with:

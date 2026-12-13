@@ -7,20 +7,21 @@ Nur die Lizenzprüfung läuft über einen kleinen Server.
 
 ## Download-Seite
 
-`index.html` ist die Website mit dem Download-Button. Sie verlinkt auf
-`dist/loki-messenger.apk`. Die App selbst liegt unter `app.html`.
+`index.html` ist die Website mit dem Download-Button. Die APK liegt im
+GitHub-Release (nicht im FreeMilk-Projekt, weil FreeMilk keine .apk-Dateien
+veröffentlicht). Die App selbst liegt unter `app.html`.
 
 ## APK bauen
 
 Die APK wird von GitHub Actions gebaut (`.github/workflows/build-apk.yml`):
 
 1. Push auf `main` startet den Workflow.
-2. Der Workflow baut `android/` mit Gradle, legt die APK als
-   `dist/loki-messenger.apk` ins Repository, hängt sie an das Release `apk`
-   und lädt sie als Workflow-Artefakt hoch.
+2. Der Workflow baut `android/` mit Gradle, hängt die APK an das Release `apk`
+   und lädt sie als Workflow-Artefakt hoch. Die APK wird bewusst nicht ins
+   FreeMilk-Projekt committet: FreeMilk darf keine .apk-Dateien veröffentlichen.
 3. Der zweite Job veröffentlicht die statische Download-Seite über GitHub Pages.
-   Die Lizenz-API läuft auf dem FreeMilk-Server (`server.js`, `Dockerfile`)
-   und wird dort mit „Publish“ veröffentlicht.
+   Die Lizenz-API und der Shop laufen auf dem FreeMilk-Server (`server.js`,
+   `Dockerfile`) und werden dort mit „Publish“ veröffentlicht.
 
 Direkter Download:
 
