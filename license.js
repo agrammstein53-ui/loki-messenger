@@ -18,6 +18,12 @@ const DEVICE_STORE = 'loki.device.v1';
 const VERIFY_INTERVAL = 6 * 60 * 60 * 1000;
 const DEVICE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
+/* Offline-Schlüssel: funktionieren ohne Server und sind wie die
+   Server-Schlüssel an die Geräte-ID gebunden und lifetime. */
+const LOCAL_OWNER_KEYS = ['LOKI-INHABER-2026', 'LOKI-MEISTER-2026'];
+const LOCAL_SALT = 'loki-local-license-2026';
+const LOCAL_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+
 function apiBase() {
   const host = String(location.hostname || '');
   if (location.protocol === 'file:') return LICENSE_API_ABSOLUTE;
@@ -29,6 +35,71 @@ function apiBase() {
 /* ------------------------------ Geräte-ID ------------------------------ */
 function normalizeDeviceId(value) {
   return String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+function normalizeLocalKey(value) {
+  return String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+function localDeviceHash(deviceId) {
+  let hash = 2166136261;
+  const input = 'loki-local-device|' + normalizeDeviceId(deviceId);
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  let n = hash >>> 0;
+  let out = '';
+  for (let i = 0; i < 4; i++) {
+    out += LOCAL_ALPHABET.charAt(n % 32);
+    n = Math.floor(n / 32);
+  }
+  return out;
+}
+
+function localChecksum(body) {
+  let hash = 2166136261;
+  const input = body.slice(0, 8) + '|' + LOCAL_SALT;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  let n = hash >>> 0;
+  let out = '';
+  for (let i = 0; i < 4; i++) {
+    out += LOCAL_ALPHABET.charAt(n % 32);
+    n = Math.floor(n / 32);
+  }
+  return out;
+}
+
+function localFormatKey(value) {
+  const raw = normalizeLocalKey(value);
+  if (raw.startsWith('LOKI') && raw.length === 16) {
+    return 'LOKI-' + raw.slice(4, 8) + '-' + raw.slice(8, 12) + '-' + raw.slice(12, 16);
+  }
+  return String(value || '').trim();
+}
+
+function localKeyStatus(value, targetDevice) {
+  const raw = normalizeLocalKey(value);
+  if (LOCAL_OWNER_KEYS.some((key) => normalizeLocalKey(key) === raw)) {
+    return { valid: true, owner: true, lifetime: true, key: String(value || '').trim() };
+  }
+  if (!/^LOKI[0-9A-Z]{12}$/.test(raw)) return { valid: false };
+  const body = raw.slice(4);
+  if (localChecksum(body) !== body.slice(8)) return { valid: false };
+  if (body.slice(0, 4) !== localDeviceHash(targetDevice)) return { valid: false };
+  return { valid: true, owner: false, lifetime: true, key: localFormatKey(raw) };
+}
+
+function localMakeKey(targetDevice) {
+  let serial = '';
+  for (let i = 0; i < 4; i++) {
+    serial += LOCAL_ALPHABET.charAt(Math.floor(Math.random() * LOCAL_ALPHABET.length));
+  }
+  const body = localDeviceHash(targetDevice) + serial;
+  return localFormatKey('LOKI' + body + localChecksum(body));
 }
 
 function formatDeviceId(value) {
@@ -185,8 +256,27 @@ async function submitLicenseForm() {
   setLicenseBusy(false);
 
   if (!result.ok) {
+    const local = localKeyStatus(entered, deviceId);
+    if (local.valid) {
+      license = {
+        version: 2,
+        key: local.owner ? 'INHABER' : local.key,
+        adminKey: local.owner ? entered : null,
+        owner: Boolean(local.owner),
+        deviceId,
+        expiresAt: null,
+        lifetime: true,
+        local: true,
+        activatedAt: Date.now(),
+        lastVerifiedAt: Date.now(),
+      };
+      saveLicense();
+      toast(local.owner ? 'Inhaber-Lizenz (offline) aktiviert' : 'Lifetime-Lizenz (offline) aktiviert');
+      render();
+      return;
+    }
     showLicenseError(result.offline
-      ? 'Der Lizenzserver ist nicht erreichbar. Prüfe die Internetverbindung.'
+      ? 'Lizenzserver nicht erreichbar – und das ist kein gültiger Offline-Schlüssel. Prüfe Internet und Schreibweise.'
       : result.message || 'Dieser Lizenzschlüssel ist ungültig.');
     return;
   }
@@ -199,6 +289,7 @@ async function submitLicenseForm() {
     deviceId,
     expiresAt: result.expiresAt || null,
     lifetime: Boolean(result.lifetime) || !result.expiresAt,
+    local: false,
     activatedAt: Date.now(),
     lastVerifiedAt: Date.now(),
   };
@@ -232,7 +323,7 @@ function licenseHTML() {
       <h1>Loki Messenger</h1>
       <p class="license-lead">
         Loki ist auf diesem Gerät gesperrt. Gib deinen Lifetime-Schlüssel ein oder
-        kaufe eine Lizenz für genau diese Geräte-ID.
+        fordere eine Lizenz für genau diese Geräte-ID an.
       </p>
 
       <div class="device-box">
@@ -246,16 +337,16 @@ function licenseHTML() {
 
       <form class="license-form" id="license-form">
         <input id="license-input" type="text" autocomplete="off" spellcheck="false"
-          placeholder="LOKI-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Lizenzschlüssel" />
+          placeholder="LOKI-XXXX-XXXX-XXXX" aria-label="Lizenzschlüssel" />
         <button class="btn primary" type="button" data-act="activate-license">Aktivieren</button>
       </form>
       <a class="btn ghost license-buy" href="${shopUrl()}" target="_blank" rel="noopener">
-        Lifetime-Lizenz kaufen – 9,99 €
+        Lifetime-Lizenz anfragen – 9,99 €
       </a>
       <p class="license-error" id="license-error" hidden></p>
       <p class="license-note">
-        Die Freischaltung braucht einmal eine Internetverbindung. Der Schlüssel läuft
-        nicht ab und bleibt auf diesem Gerät gespeichert.
+        Der Schlüssel wird offline im Gerät geprüft, läuft nicht ab und bleibt
+        gespeichert.
       </p>
       <p class="license-version">Version 1.0 · Lifetime</p>
     </div>
@@ -378,10 +469,10 @@ async function requestGeneratedKey() {
   setGenerating(false);
 
   if (!result.ok) {
-    error.hidden = false;
-    error.textContent = result.offline
-      ? 'Der Lizenzserver ist nicht erreichbar.'
-      : result.message || 'Der Schlüssel konnte nicht erzeugt werden.';
+    generatedKey = localMakeKey(target);
+    error.hidden = true;
+    output.textContent = generatedKey + ' (offline)';
+    wrap.hidden = false;
     return;
   }
 

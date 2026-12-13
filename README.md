@@ -3,7 +3,7 @@
 Ein vollständiger Messenger – als Android-App (APK) und als Web-App.
 Chats, Gruppen, Status-Updates, Anrufe, Kontakte, Reaktionen, Fotos und
 Sprachnachrichten. Kein Konto, keine Cloud: Chats bleiben auf dem Gerät.
-Nur die Lizenzprüfung läuft über einen kleinen Server.
+Die Lizenzprüfung läuft offline in der App.
 
 ## Download-Seite
 
@@ -19,9 +19,10 @@ Die APK wird von GitHub Actions gebaut (`.github/workflows/build-apk.yml`):
 2. Der Workflow baut `android/` mit Gradle, hängt die APK an das Release `apk`
    und lädt sie als Workflow-Artefakt hoch. Die APK wird bewusst nicht ins
    FreeMilk-Projekt committet: FreeMilk darf keine .apk-Dateien veröffentlichen.
-3. Der zweite Job veröffentlicht die statische Download-Seite über GitHub Pages.
-   Die Lizenz-API und der Shop laufen auf dem FreeMilk-Server (`server.js`,
-   `Dockerfile`) und werden dort mit „Publish“ veröffentlicht.
+3. Der zweite Job veröffentlicht die statische Download-Seite auf dem Branch
+   `gh-pages`. GitHub Pages muss dafür einmal unter Settings → Pages → Source:
+   Deploy from a branch → `gh-pages` / root aktiviert werden. Die Lizenzprüfung
+   läuft offline in der App; ein Server ist dafür nicht nötig.
 
 Direkter Download:
 
@@ -35,9 +36,9 @@ Download-Seite über GitHub Pages:
 https://agrammstein53-ui.github.io/loki-messenger/
 ```
 
-Die Lizenz-API läuft unter `https://loki-messenger-h4px.freemilk.app`
-(FreeMilk-Publish; bei anderem Slug `LICENSE_API_ABSOLUTE` in `license.js`
-anpassen).
+Die Website liegt statisch auf FreeMilk (Publish) und auf GitHub Pages
+(`gh-pages`), ohne API. Ein späterer automatischer Kauf ist in `server.js`
+vorbereitet, aber nicht veröffentlicht.
 
 Lokal bauen:
 
@@ -52,50 +53,27 @@ Die Web-Dateien (`app.html`, `app.js`, `license.js`, `styles.css`,
 Android-Assets kopiert. Die Kaufseite `kaufen.html` liegt nur auf der Website;
 die App öffnet sie im Browser.
 
-## Lizenz, Kauf und Versand
+## Lizenz und Anfrage
 
-Loki startet gesperrt. Ein Schlüssel ist an die 8-stellige Geräte-ID gebunden und
-gilt **unbegrenzt (Lifetime)**. Nach der Freischaltung bleibt Loki auf dem Gerät
-geöffnet; alle 6 Stunden prüft die App die Lizenz im Hintergrund.
+Loki startet gesperrt. Der Schlüssel ist an die 8-stellige Geräte-ID gebunden und
+gilt **unbegrenzt (Lifetime)**. Die Prüfung läuft offline in der App; es gibt
+keinen Lizenzserver.
 
-Der Kauf läuft vollautomatisch über die Website:
+- Der Inhaber entsperrt sich mit seinem Inhaberschlüssel (`LOKI-INHABER-2026`).
+  Danach erscheint unter Einstellungen → Lizenz der Punkt
+  „Lizenzschlüssel erzeugen“.
+- Dort trägt der Inhaber die Geräte-ID des Kunden ein und erhält einen
+  Lifetime-Schlüssel zum Weitergeben.
+- Kunden fordern eine Lizenz über `kaufen.html` an: Geräte-ID eintragen, die
+  Anfrage geht als vorausgefülltes GitHub-Issue an den Entwickler, der Schlüssel
+  kommt als Antwort und wird in Loki eingegeben.
+- Ein Schlüssel gilt nur auf der Geräte-ID, für die er erzeugt wurde. Nach einer
+  Neuinstallation gibt es eine neue ID und einen neuen Schlüssel.
 
-1. Kunde öffnet `kaufen.html` (Lifetime-Lizenz, 9,99 €).
-2. Kunde trägt E-Mail und Geräte-ID ein und bezahlt über Stripe Checkout.
-3. Stripe leitet auf `/api/checkout-success` zurück. Der Server prüft die Zahlung,
-   erzeugt eine Lifetime-Lizenz für genau diese Geräte-ID und schickt sie per
-   E-Mail (Brevo).
-4. Die Erfolgsseite zeigt den Schlüssel zusätzlich an – mit Kopierknopf und Link
-   zum Freischalten in der Web-App.
-
-Der Inhaber erzeugt Schlüssel weiterhin selbst: Inhaberschlüssel im
-Sperrbildschirm eingeben, danach unter Einstellungen → Lizenz →
-„Lizenzschlüssel erzeugen“ (nur Geräte-ID nötig, immer Lifetime).
-
-### Server-Variablen
-
-| Variable | Zweck |
-| --- | --- |
-| `OWNER_KEY` | Inhaberschlüssel (mind. 20 Zeichen); signiert alle Lizenzen |
-| `STRIPE_SECRET_KEY` | Stripe Secret Key für Checkout und Zahlungsprüfung |
-| `STRIPE_WEBHOOK_SECRET` | Optional: Signatur für `/api/stripe-webhook` |
-| `BREVO_API_KEY` | Brevo API-Key für den Lizenz-Versand |
-| `MAIL_FROM` | In Brevo verifizierte Absenderadresse |
-| `PRICE_CENTS` | Preis in Cent (Standard `999` = 9,99 €) |
-| `PRICE_CURRENCY` | Währung (Standard `eur`) |
-| `SITE_URL` | Öffentliche Adresse der Website (Standard `https://loki-messenger-h4px.freemilk.app`) |
-
-Ohne `OWNER_KEY` antwortet die Lizenz-API mit 503. Ohne Stripe + Brevo +
-Absender zeigt der Shop „Der Kauf ist noch nicht eingerichtet“; die
-Inhaber-Freischaltung funktioniert trotzdem.
-
-API: `POST /api/activate`, `POST /api/verify`, `POST /api/keys`,
-`GET /api/shop-config`, `POST /api/checkout`,
-`GET /api/checkout-success`, `POST /api/stripe-webhook`, `GET /api/health`.
-
-Wichtig: Eine Neuinstallation bekommt eine neue Geräte-ID und braucht damit einen
-neuen Schlüssel. Schlüssel lassen sich nicht widerrufen; sie laufen aber auch
-nicht ab. Bewahre die Lizenz-E-Mail auf.
+Hinweis: Der automatische Stripe-Kauf mit E-Mail-Versand ist in `server.js`
+vorbereitet, aber es gibt dafür noch keinen veröffentlichten Server. Deshalb läuft
+der Kauf im Moment über die Anfrage. Sobald ein Server veröffentlicht ist, kann
+der Automatik-Kauf wieder aktiviert werden.
 
 ## Aufbau
 
@@ -103,11 +81,10 @@ nicht ab. Bewahre die Lizenz-E-Mail auf.
 | --- | --- |
 | `index.html` | Download-Website |
 | `landing.css` | Styles der Download-Website |
-| `kaufen.html` | Kaufseite: E-Mail + Geräte-ID, Stripe-Checkout |
+| `kaufen.html` | Lizenz anfragen (Geräte-ID, GitHub-Issue) |
 | `app.html` | Messenger-Oberfläche (Web-App und Inhalt der APK) |
-| `license.js` | Lizenzprüfung, Sperrbildschirm und Schlüsselerzeugung |
-| `server.js` | Website und Lizenz-API (Schlüssel prüfen und erzeugen) |
-| `Dockerfile` | Baut den Lizenzserver für FreeMilk |
+| `license.js` | Lizenzprüfung (offline), Sperrbildschirm und Schlüsselerzeugung |
+| `server.js` | Optionaler Zukunfts-Server für den automatischen Stripe-Kauf |
 | `app.js` | Messenger-Logik, Rendering, lokale Speicherung |
 | `styles.css` | Styles des Messengers |
 | `android/` | Android-Projekt (WebView, Assets, Icon) |
