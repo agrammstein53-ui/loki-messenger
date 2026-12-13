@@ -25,8 +25,18 @@ Die APK wird von GitHub Actions gebaut (`.github/workflows/build-apk.yml`):
 Direkter Download:
 
 ```
-https://github.com/<owner>/<repo>/releases/download/apk/loki-messenger.apk
+https://github.com/agrammstein53-ui/loki-messenger/releases/download/apk/loki-messenger.apk
 ```
+
+Download-Seite über GitHub Pages:
+
+```
+https://agrammstein53-ui.github.io/loki-messenger/
+```
+
+Die Lizenz-API läuft unter `https://loki-messenger-h4px.freemilk.app`
+(FreeMilk-Publish; bei anderem Slug `LICENSE_API_ABSOLUTE` in `license.js`
+anpassen).
 
 Lokal bauen:
 
