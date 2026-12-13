@@ -122,31 +122,25 @@ jobs:
         if: always()
         run: docker rm -f loki || true
 
-  pages:
+  site:
     needs: build
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      contents: write
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Website zusammenstellen
         run: |
           mkdir -p site
           cp index.html app.html app.js license.js styles.css landing.css manifest.webmanifest icon.svg kaufen.html site/
 
-      - uses: actions/upload-pages-artifact@v3
+      - name: Website auf gh-pages veröffentlichen
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: site
-
-      - id: deploy
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          publish_branch: gh-pages
+          force_orphan: true
+          user_name: loki-site
+          user_email: loki-site@users.noreply.github.com
