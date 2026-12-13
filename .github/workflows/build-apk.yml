@@ -73,6 +73,55 @@ jobs:
             git push
           fi
 
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Server-Image bauen
+        run: docker build -t loki-license .
+
+      - name: Server und Lizenzfluss prüfen
+        run: |
+          docker run -d --name loki -p 8080:8080 \
+            -e OWNER_KEY="ci-test-owner-key-1234567890" loki-license
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/api/health > /tmp/health.json; then break; fi
+            sleep 1
+          done
+          cat /tmp/health.json
+          grep -q '"configured":true' /tmp/health.json
+
+          curl -fsS http://127.0.0.1:8080/ | grep -q "Loki Messenger"
+          curl -fsS http://127.0.0.1:8080/app.html | grep -q "license.js"
+
+          curl -fsS -X POST http://127.0.0.1:8080/api/keys \
+            -H 'Content-Type: application/json' \
+            -d '{"ownerKey":"ci-test-owner-key-1234567890","deviceId":"ABCDEFGH","days":30}' \
+            > /tmp/key.json
+          cat /tmp/key.json
+          KEY=$(node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).key))" < /tmp/key.json)
+          echo "Key: $KEY"
+
+          curl -fsS -X POST http://127.0.0.1:8080/api/activate \
+            -H 'Content-Type: application/json' \
+            -d "{\"key\":\"$KEY\",\"deviceId\":\"ABCDEFGH\"}" > /tmp/activate.json
+          cat /tmp/activate.json
+          grep -q '"ok":true' /tmp/activate.json
+
+          CODE=$(curl -s -o /tmp/wrong.json -w '%{http_code}' \
+            -X POST http://127.0.0.1:8080/api/activate \
+            -H 'Content-Type: application/json' \
+            -d "{\"key\":\"$KEY\",\"deviceId\":\"ZZZZZZZZ\"}")
+          cat /tmp/wrong.json
+          test "$CODE" = "403"
+
+          docker logs loki
+
+      - name: Server stoppen
+        if: always()
+        run: docker rm -f loki || true
+
   pages:
     needs: build
     runs-on: ubuntu-latest
