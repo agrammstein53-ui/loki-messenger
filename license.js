@@ -198,11 +198,12 @@ async function submitLicenseForm() {
     owner: Boolean(result.owner),
     deviceId,
     expiresAt: result.expiresAt || null,
+    lifetime: Boolean(result.lifetime) || !result.expiresAt,
     activatedAt: Date.now(),
     lastVerifiedAt: Date.now(),
   };
   saveLicense();
-  toast(result.owner ? 'Inhaber-Lizenz aktiviert' : 'Lizenz aktiviert');
+  toast(result.owner ? 'Inhaber-Lizenz aktiviert' : 'Lifetime-Lizenz aktiviert');
   render();
 }
 
@@ -214,8 +215,13 @@ function licenseDisplayKey() {
 function licenseExpiryText() {
   if (!license) return '';
   if (license.owner) return 'Inhaber · ohne Ablauf';
-  if (!license.expiresAt) return 'aktiv';
+  if (license.lifetime || !license.expiresAt) return 'Lifetime · unbegrenzt';
   return 'gültig bis ' + new Date(license.expiresAt).toLocaleDateString('de-DE');
+}
+
+function shopUrl() {
+  const base = apiBase();
+  return (base || '') + '/kaufen.html?device=' + encodeURIComponent(formatDeviceId(deviceId));
 }
 
 /* ------------------------------ Sperrbildschirm ------------------------------ */
@@ -225,8 +231,8 @@ function licenseHTML() {
       <span class="license-logo">L</span>
       <h1>Loki Messenger</h1>
       <p class="license-lead">
-        Loki ist auf diesem Gerät gesperrt. Gib deinen Lizenzschlüssel ein, um den
-        Messenger freizuschalten.
+        Loki ist auf diesem Gerät gesperrt. Gib deinen Lifetime-Schlüssel ein oder
+        kaufe eine Lizenz für genau diese Geräte-ID.
       </p>
 
       <div class="device-box">
@@ -243,12 +249,15 @@ function licenseHTML() {
           placeholder="LOKI-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Lizenzschlüssel" />
         <button class="btn primary" type="button" data-act="activate-license">Aktivieren</button>
       </form>
+      <a class="btn ghost license-buy" href="${shopUrl()}" target="_blank" rel="noopener">
+        Lifetime-Lizenz kaufen – 9,99 €
+      </a>
       <p class="license-error" id="license-error" hidden></p>
       <p class="license-note">
-        Die erste Freischaltung braucht eine Internetverbindung. Danach bleibt Loki
-        auf diesem Gerät geöffnet.
+        Die Freischaltung braucht einmal eine Internetverbindung. Der Schlüssel läuft
+        nicht ab und bleibt auf diesem Gerät gespeichert.
       </p>
-      <p class="license-version">Version 1.0</p>
+      <p class="license-version">Version 1.0 · Lifetime</p>
     </div>
   </section>`;
 }
@@ -317,14 +326,12 @@ function openKeyGenerator() {
   openOverlay(`
     <button class="scrim" data-act="close-overlay" aria-label="Schließen"></button>
     <div class="modal">
-      <h2>Schlüssel erzeugen</h2>
-      <p class="sub">Der Schlüssel gilt nur für die Geräte-ID des Kunden. Er lässt sich nicht auf anderen Geräten nutzen.</p>
+      <h2>Lifetime-Schlüssel erzeugen</h2>
+      <p class="sub">Der Schlüssel gilt nur für die Geräte-ID des Kunden, läuft nicht ab und lässt sich nicht auf anderen Geräten nutzen.</p>
       <div class="card flat" style="margin-top:12px">
         <div class="updated-line">Geräte-ID des Kunden</div>
         <input id="key-device" maxlength="12" autocapitalize="characters" autocomplete="off"
           placeholder="ABCD-EFGH" class="field-input" />
-        <div class="updated-line" style="margin-top:10px">Gültigkeit in Tagen</div>
-        <input id="key-days" type="number" min="1" max="3650" value="365" class="field-input" />
       </div>
       <p class="license-error" id="key-error" hidden></p>
       <div class="key-output" id="key-output-wrap" hidden>
@@ -350,23 +357,16 @@ function setGenerating(busy) {
 async function requestGeneratedKey() {
   if (generating || !license || !license.owner) return;
   const deviceInput = document.getElementById('key-device');
-  const daysInput = document.getElementById('key-days');
   const error = document.getElementById('key-error');
   const wrap = document.getElementById('key-output-wrap');
   const output = document.getElementById('key-output');
-  if (!deviceInput || !daysInput || !error || !wrap || !output) return;
+  if (!deviceInput || !error || !wrap || !output) return;
 
   const target = normalizeDeviceId(deviceInput.value);
-  const days = Number(daysInput.value);
 
   if (target.length !== 8) {
     error.hidden = false;
     error.textContent = 'Die Geräte-ID hat 8 Zeichen, z. B. ABCD-EFGH.';
-    return;
-  }
-  if (!(days >= 1 && days <= 3650)) {
-    error.hidden = false;
-    error.textContent = 'Die Gültigkeit liegt zwischen 1 und 3650 Tagen.';
     return;
   }
 
@@ -374,7 +374,6 @@ async function requestGeneratedKey() {
   const result = await apiPost('/api/keys', {
     ownerKey: license.adminKey,
     deviceId: target,
-    days,
   });
   setGenerating(false);
 
@@ -427,6 +426,7 @@ async function verifyLicenseInBackground() {
 
   license.owner = Boolean(result.owner);
   license.expiresAt = result.expiresAt || null;
+  license.lifetime = Boolean(result.lifetime) || !result.expiresAt;
   license.lastVerifiedAt = Date.now();
   saveLicense();
 }

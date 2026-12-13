@@ -97,7 +97,7 @@ jobs:
 
           curl -fsS -X POST http://127.0.0.1:8080/api/keys \
             -H 'Content-Type: application/json' \
-            -d '{"ownerKey":"ci-test-owner-key-1234567890","deviceId":"ABCDEFGH","days":30}' \
+            -d '{"ownerKey":"ci-test-owner-key-1234567890","deviceId":"ABCDEFGH"}' \
             > /tmp/key.json
           cat /tmp/key.json
           KEY=$(node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).key))" < /tmp/key.json)
@@ -108,6 +108,8 @@ jobs:
             -d "{\"key\":\"$KEY\",\"deviceId\":\"ABCDEFGH\"}" > /tmp/activate.json
           cat /tmp/activate.json
           grep -q '"ok":true' /tmp/activate.json
+          grep -q '"lifetime":true' /tmp/activate.json
+          grep -q '"expiresAt":null' /tmp/activate.json
 
           CODE=$(curl -s -o /tmp/wrong.json -w '%{http_code}' \
             -X POST http://127.0.0.1:8080/api/activate \
@@ -115,6 +117,16 @@ jobs:
             -d "{\"key\":\"$KEY\",\"deviceId\":\"ZZZZZZZZ\"}")
           cat /tmp/wrong.json
           test "$CODE" = "403"
+
+          CODE=$(curl -s -o /tmp/checkout.json -w '%{http_code}' \
+            -X POST http://127.0.0.1:8080/api/checkout \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"kunde@example.com","deviceId":"ABCDEFGH"}')
+          cat /tmp/checkout.json
+          test "$CODE" = "503"
+
+          curl -fsS http://127.0.0.1:8080/kaufen.html | grep -q "Lifetime-Lizenz"
+          curl -fsS http://127.0.0.1:8080/api/shop-config | grep -q '"ready":false'
 
           docker logs loki
 
@@ -147,7 +159,7 @@ jobs:
       - name: Website zusammenstellen
         run: |
           mkdir -p site/dist
-          cp index.html app.html app.js license.js styles.css landing.css manifest.webmanifest icon.svg site/
+          cp index.html app.html app.js license.js styles.css landing.css manifest.webmanifest icon.svg kaufen.html site/
           cp dist/loki-messenger.apk site/dist/loki-messenger.apk
 
       - uses: actions/upload-pages-artifact@v3

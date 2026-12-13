@@ -1645,3 +1645,6 @@ body.locked { overflow: hidden; }
   color: var(--text);
 }
 .key-output .btn { flex: 0 0 auto; }
+
+
+.license-buy { width: 100%; margin-top: 2px; }

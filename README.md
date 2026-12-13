@@ -48,36 +48,53 @@ gradle assembleDebug
 
 Die Web-Dateien (`app.html`, `app.js`, `license.js`, `styles.css`,
 `manifest.webmanifest`, `icon.svg`) werden beim Bauen automatisch in die
-Android-Assets kopiert.
+Android-Assets kopiert. Die Kaufseite `kaufen.html` liegt nur auf der Website;
+die App öffnet sie im Browser.
 
-## Lizenzserver
+## Lizenz, Kauf und Versand
 
-Website und Lizenzprüfung laufen auf einem kleinen Node-Server (`server.js`,
-`Dockerfile`), ohne Datenbank und ohne npm-Abhängigkeiten.
+Loki startet gesperrt. Ein Schlüssel ist an die 8-stellige Geräte-ID gebunden und
+gilt **unbegrenzt (Lifetime)**. Nach der Freischaltung bleibt Loki auf dem Gerät
+geöffnet; alle 6 Stunden prüft die App die Lizenz im Hintergrund.
 
-- Der Server braucht `OWNER_KEY` (dein Inhaberschlüssel) als Umgebungsvariable.
-  Ohne ihn antwortet die API mit 503; es lässt sich kein Schlüssel prüfen oder
-  erzeugen.
-- Kunden brauchen einen Schlüssel, der an ihre 8-stellige Geräte-ID gebunden ist
-  und nach der gewählten Zeit abläuft. Jeder Schlüssel gehört zu genau einer
-  Geräte-ID.
-- Der Inhaber gibt seinen Inhaberschlüssel beim ersten Start einmal ein. Danach
-  erscheint unter Einstellungen → Lizenz der Punkt „Lizenzschlüssel erzeugen“.
-- Nach der Freischaltung bleibt Loki geöffnet; die Lizenz wird alle 6 Stunden im
-  Hintergrund geprüft. Ist der Server kurz nicht erreichbar, bleibt die App offen.
-- Schlüssel liegen unter `loki.license.v1`, die Geräte-ID unter `loki.device.v1`.
-- API: `POST /api/activate`, `POST /api/verify`, `POST /api/keys`,
-  `GET /api/health`.
-- `LICENSE_API_ABSOLUTE` in `license.js` zeigt auf die veröffentlichte
-  FreeMilk-Adresse; bei einem anderen Slug dort anpassen.
+Der Kauf läuft vollautomatisch über die Website:
+
+1. Kunde öffnet `kaufen.html` (Lifetime-Lizenz, 9,99 €).
+2. Kunde trägt E-Mail und Geräte-ID ein und bezahlt über Stripe Checkout.
+3. Stripe leitet auf `/api/checkout-success` zurück. Der Server prüft die Zahlung,
+   erzeugt eine Lifetime-Lizenz für genau diese Geräte-ID und schickt sie per
+   E-Mail (Brevo).
+4. Die Erfolgsseite zeigt den Schlüssel zusätzlich an – mit Kopierknopf und Link
+   zum Freischalten in der Web-App.
+
+Der Inhaber erzeugt Schlüssel weiterhin selbst: Inhaberschlüssel im
+Sperrbildschirm eingeben, danach unter Einstellungen → Lizenz →
+„Lizenzschlüssel erzeugen“ (nur Geräte-ID nötig, immer Lifetime).
+
+### Server-Variablen
+
+| Variable | Zweck |
+| --- | --- |
+| `OWNER_KEY` | Inhaberschlüssel (mind. 20 Zeichen); signiert alle Lizenzen |
+| `STRIPE_SECRET_KEY` | Stripe Secret Key für Checkout und Zahlungsprüfung |
+| `STRIPE_WEBHOOK_SECRET` | Optional: Signatur für `/api/stripe-webhook` |
+| `BREVO_API_KEY` | Brevo API-Key für den Lizenz-Versand |
+| `MAIL_FROM` | In Brevo verifizierte Absenderadresse |
+| `PRICE_CENTS` | Preis in Cent (Standard `999` = 9,99 €) |
+| `PRICE_CURRENCY` | Währung (Standard `eur`) |
+| `SITE_URL` | Öffentliche Adresse der Website (Standard `https://loki-messenger-h4px.freemilk.app`) |
+
+Ohne `OWNER_KEY` antwortet die Lizenz-API mit 503. Ohne Stripe + Brevo +
+Absender zeigt der Shop „Der Kauf ist noch nicht eingerichtet“; die
+Inhaber-Freischaltung funktioniert trotzdem.
+
+API: `POST /api/activate`, `POST /api/verify`, `POST /api/keys`,
+`GET /api/shop-config`, `POST /api/checkout`,
+`GET /api/checkout-success`, `POST /api/stripe-webhook`, `GET /api/health`.
 
 Wichtig: Eine Neuinstallation bekommt eine neue Geräte-ID und braucht damit einen
-neuen Schlüssel. Das ist Absicht: Die Lizenz ist an die Installation gebunden.
-Schlüssel lassen sich nicht widerrufen; sie laufen nach der gewählten Zeit ab.
-
-Inhaberschlüssel setzen: Beim Einrichten wird `OWNER_KEY` als API-Key eingetragen
-und beim nächsten Run/Publish als Umgebungsvariable in den Server geladen. Der Wert
-wird nur im Server gespeichert und ist in der App nicht sichtbar.
+neuen Schlüssel. Schlüssel lassen sich nicht widerrufen; sie laufen aber auch
+nicht ab. Bewahre die Lizenz-E-Mail auf.
 
 ## Aufbau
 
@@ -85,6 +102,7 @@ wird nur im Server gespeichert und ist in der App nicht sichtbar.
 | --- | --- |
 | `index.html` | Download-Website |
 | `landing.css` | Styles der Download-Website |
+| `kaufen.html` | Kaufseite: E-Mail + Geräte-ID, Stripe-Checkout |
 | `app.html` | Messenger-Oberfläche (Web-App und Inhalt der APK) |
 | `license.js` | Lizenzprüfung, Sperrbildschirm und Schlüsselerzeugung |
 | `server.js` | Website und Lizenz-API (Schlüssel prüfen und erzeugen) |

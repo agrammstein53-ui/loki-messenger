@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090e" />
+  <meta name="description" content="Loki Messenger Lifetime-Lizenz kaufen. Der Schlüssel wird nach der Zahlung automatisch erzeugt und per E-Mail zugesendet." />
+  <title>Loki Messenger – Lifetime-Lizenz kaufen</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="landing.css" />
+</head>
+<body>
+  <div class="ambi" aria-hidden="true">
+    <span class="blob a"></span>
+    <span class="blob b"></span>
+    <span class="grid-lines"></span>
+  </div>
+
+  <header class="nav">
+    <a class="brand" href="index.html" aria-label="Loki Messenger">
+      <span class="logo">L</span>
+      <span class="brand-text"><strong>Loki</strong><small>Messenger</small></span>
+    </a>
+    <nav class="nav-links" aria-label="Seiten">
+      <a href="index.html#funktionen">Funktionen</a>
+      <a href="index.html#lizenz">Lizenz</a>
+      <a href="index.html#installieren">Installieren</a>
+      <a href="app.html">Web-App</a>
+    </nav>
+    <a class="btn small" href="index.html">Zurück</a>
+  </header>
+
+  <main class="kauf-main">
+    <div class="kauf-head">
+      <span class="eyebrow">Lifetime-Lizenz</span>
+      <h1>Einmal kaufen.<br /><em>Für immer Loki.</em></h1>
+      <p>Die Lizenz gilt unbegrenzt, ist an deine Geräte-ID gebunden und wird nach der Zahlung automatisch erzeugt und per E-Mail zugesendet.</p>
+    </div>
+
+    <div class="kauf-grid">
+      <section class="kauf-card" aria-labelledby="kauf-title">
+        <div class="kauf-card-head">
+          <div>
+            <h2 id="kauf-title">Loki Lifetime</h2>
+            <p>Alle Funktionen, kein Abo, keine Verlängerung.</p>
+          </div>
+          <div class="kauf-price"><span id="price">9,99 €</span><small>einmalig</small></div>
+        </div>
+
+        <ul class="kauf-list">
+          <li><span class="tick">✓</span> Unbegrenzt gültig – kein Ablaufdatum</li>
+          <li><span class="tick">✓</span> Ein Schlüssel für genau deine Geräte-ID</li>
+          <li><span class="tick">✓</span> Automatisch per E-Mail nach der Zahlung</li>
+          <li><span class="tick">✓</span> Chats, Status, Anrufe und Kontakte ohne Konto</li>
+        </ul>
+
+        <div class="kauf-sep"></div>
+
+        <form class="kauf-form" id="kauf-form" novalidate>
+          <label class="field">
+            <span>E-Mail für den Schlüssel</span>
+            <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="du@example.com" />
+          </label>
+          <label class="field">
+            <span>Geräte-ID aus Loki</span>
+            <input id="device" maxlength="12" autocapitalize="characters" autocomplete="off"
+              spellcheck="false" placeholder="ABCD-EFGH" />
+          </label>
+          <p class="kauf-hint">
+            Die Geräte-ID steht auf dem Sperrbildschirm der Loki-App. Noch keine App?
+            <a href="dist/loki-messenger.apk">APK herunterladen</a>.
+          </p>
+          <p class="kauf-error" id="error" hidden></p>
+          <p class="kauf-state" id="shop-state" hidden></p>
+          <button class="btn primary kauf-button" id="buy" type="submit">
+            Jetzt kaufen – <span id="button-price">9,99 €</span>
+          </button>
+          <p class="kauf-small">
+            Sichere Zahlung über Stripe. Der Schlüssel wird direkt nach der Zahlung erzeugt,
+            auf der Erfolgsseite angezeigt und an die angegebene E-Mail geschickt.
+          </p>
+        </form>
+      </section>
+
+      <aside class="kauf-side">
+        <h2>So funktioniert es</h2>
+        <ol class="kauf-steps">
+          <li>
+            <span class="step-no">1</span>
+            <div>
+              <strong>Geräte-ID ablesen</strong>
+              <small>Loki installieren, öffnen und die achtstellige ID auf dem Sperrbildschirm kopieren.</small>
+            </div>
+          </li>
+          <li>
+            <span class="step-no">2</span>
+            <div>
+              <strong>E-Mail und ID eingeben</strong>
+              <small>Bezahlen mit Karte, Apple Pay oder Google Pay über Stripe.</small>
+            </div>
+          </li>
+          <li>
+            <span class="step-no">3</span>
+            <div>
+              <strong>Schlüssel eingeben</strong>
+              <small>Der Schlüssel kommt per E-Mail. Im Sperrbildschirm einfügen, fertig – für immer.</small>
+            </div>
+          </li>
+        </ol>
+
+        <div class="kauf-note">
+          <strong>Wichtig:</strong> Die Lizenz gehört zur Geräte-ID. Nach einer Neuinstallation
+          bekommst du eine neue ID und brauchst einen neuen Schlüssel. Bewahre die E-Mail auf.
+        </div>
+
+        <div class="kauf-links">
+          <a href="index.html#fragen">Häufige Fragen</a>
+          <a href="https://github.com/agrammstein53-ui/loki-messenger/issues" target="_blank" rel="noopener">Problem melden</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <div class="foot-brand">
+      <span class="logo small">L</span>
+      <div><strong>Loki Messenger</strong><span>Version 1.0 · Lifetime-Lizenz</span></div>
+    </div>
+    <div class="foot-links">
+      <a href="index.html#funktionen">Funktionen</a>
+      <a href="index.html#lizenz">Lizenz</a>
+      <a href="index.html">Start</a>
+    </div>
+    <p class="foot-note">Zahlung über Stripe · E-Mail über Brevo · Schlüssel werden auf dem Server erzeugt.</p>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var API_BASE = 'https://loki-messenger-h4px.freemilk.app';
+      if (location.hostname && location.hostname.endsWith('freemilk.app')) API_BASE = '';
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') API_BASE = '';
+
+      var form = document.getElementById('kauf-form');
+      var emailInput = document.getElementById('email');
+      var deviceInput = document.getElementById('device');
+      var errorBox = document.getElementById('error');
+      var stateBox = document.getElementById('shop-state');
+      var buyButton = document.getElementById('buy');
+      var priceEl = document.getElementById('price');
+      var buttonPriceEl = document.getElementById('button-price');
+
+      function normalizeDevice(value) {
+        return String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      }
+
+      function formatDevice(value) {
+        var id = normalizeDevice(value);
+        if (id.length !== 8) return id;
+        return id.slice(0, 4) + '-' + id.slice(4);
+      }
+
+      function formatPrice(cents, currency) {
+        try {
+          return (cents / 100).toLocaleString('de-DE', {
+            style: 'currency',
+            currency: String(currency || 'eur').toUpperCase()
+          });
+        } catch (err) {
+          return (cents / 100).toFixed(2) + ' €';
+        }
+      }
+
+      function showError(message) {
+        errorBox.hidden = false;
+        errorBox.textContent = message;
+      }
+
+      function hideError() {
+        errorBox.hidden = true;
+      }
+
+      var params = new URLSearchParams(location.search);
+      var fromApp = normalizeDevice(params.get('device') || '');
+      if (fromApp.length === 8) deviceInput.value = formatDevice(fromApp);
+
+      if (params.get('abgebrochen')) {
+        showError('Der Kauf wurde abgebrochen. Du kannst es jederzeit erneut versuchen.');
+      }
+
+      fetch(API_BASE + '/api/shop-config', { cache: 'no-store' })
+        .then(function (response) { return response.json(); })
+        .then(function (data) {
+          if (!data || data.ok !== true) return;
+          var formatted = formatPrice(data.priceCents, data.currency);
+          priceEl.textContent = formatted;
+          buttonPriceEl.textContent = formatted;
+          if (!data.ready) {
+            stateBox.hidden = false;
+            stateBox.textContent = 'Der Kauf ist noch nicht eingerichtet. Bitte melde dich beim Entwickler.';
+            buyButton.disabled = true;
+          }
+        })
+        .catch(function () {
+          /* Ohne Server bleibt der Standardpreis stehen; der Kauf zeigt dann einen Fehler. */
+        });
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        hideError();
+
+        var email = emailInput.value.trim();
+        var deviceId = normalizeDevice(deviceInput.value);
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          showError('Bitte gib eine gültige E-Mail-Adresse ein.');
+          emailInput.focus();
+          return;
+        }
+        if (deviceId.length !== 8) {
+          showError('Die Geräte-ID hat 8 Zeichen, z. B. ABCD-EFGH. Du findest sie im Sperrbildschirm von Loki.');
+          deviceInput.focus();
+          return;
+        }
+
+        buyButton.disabled = true;
+        var oldText = buyButton.textContent;
+        buyButton.textContent = 'Weiter zu Stripe …';
+
+        fetch(API_BASE + '/api/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, deviceId: deviceId })
+        })
+          .then(function (response) { return response.json(); })
+          .then(function (data) {
+            if (data && data.ok === true && data.url) {
+              location.href = data.url;
+              return;
+            }
+            throw new Error((data && data.message) || 'Der Kauf konnte nicht gestartet werden.');
+          })
+          .catch(function (err) {
+            buyButton.disabled = false;
+            buyButton.textContent = oldText;
+            showError(err && err.message ? err.message : 'Der Kauf konnte nicht gestartet werden. Versuche es später erneut.');
+          });
+      });
+    })();
+  </script>
+</body>
+</html>
