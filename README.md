@@ -103,4 +103,5 @@ wird nur im Server gespeichert und ist in der App nicht sichtbar.
 - Für Sprachnachrichten braucht die App die Mikrofon-Berechtigung.
 - Eine neue APK über die alte installieren – die lokalen Daten bleiben erhalten.
 - Die Antworten der Kontakte sind in dieser Fassung lokal simuliert; es gibt
-  keine Verbindung zu anderen Geräten und keinen Server.
+  keine Verbindung zu anderen Geräten. Nur die Lizenzprüfung läuft über den
+  Lizenzserver.
