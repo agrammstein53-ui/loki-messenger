@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+def webRoot = rootProject.file('..')
+def webAssets = layout.buildDirectory.dir('web-assets')
+
+android {
+    namespace 'app.loki.messenger'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'app.loki.messenger'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs += [webAssets.get().asFile]
+        }
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+def copyWeb = tasks.register('copyWeb', Copy) {
+    from(webRoot) {
+        include 'app.html', 'app.js', 'license.js', 'styles.css', 'manifest.webmanifest', 'icon.svg'
+    }
+    into webAssets
+}
+
+tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') }.configureEach {
+    dependsOn copyWeb
+}

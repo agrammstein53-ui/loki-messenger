@@ -1,0 +1,26 @@
+{
+  "name": "Loki Messenger",
+  "short_name": "Loki",
+  "description": "Chats, Status, Anrufe und Kontakte – lokal im Browser.",
+  "lang": "de",
+  "start_url": "app.html",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080b10",
+  "theme_color": "#080b10",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

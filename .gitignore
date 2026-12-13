@@ -1,0 +1,12 @@
+.DS_Store
+.idea/
+*.iml
+
+# Android-Build
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+
+# APK für den Download wird vom Workflow erzeugt und committet
+!dist/loki-messenger.apk
