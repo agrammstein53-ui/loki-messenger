@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090e" />
+  <meta name="description" content="Loki Messenger Lifetime-Lizenz anfragen. Der Schlüssel ist an die Geräte-ID gebunden und läuft nicht ab." />
+  <title>Loki Messenger – Lifetime-Lizenz anfragen</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="landing.css" />
+</head>
+<body>
+  <div class="ambi" aria-hidden="true">
+    <span class="blob a"></span>
+    <span class="blob b"></span>
+    <span class="grid-lines"></span>
+  </div>
+
+  <header class="nav">
+    <a class="brand" href="index.html" aria-label="Loki Messenger">
+      <span class="logo">L</span>
+      <span class="brand-text"><strong>Loki</strong><small>Messenger</small></span>
+    </a>
+    <nav class="nav-links" aria-label="Seiten">
+      <a href="index.html#funktionen">Funktionen</a>
+      <a href="index.html#lizenz">Lizenz</a>
+      <a href="index.html#installieren">Installieren</a>
+      <a href="app.html">Web-App</a>
+    </nav>
+    <a class="btn small" href="index.html">Zurück</a>
+  </header>
+
+  <main class="kauf-main">
+    <div class="kauf-head">
+      <span class="eyebrow">Lifetime-Lizenz</span>
+      <h1>Einmal kaufen.<br /><em>Für immer Loki.</em></h1>
+      <p>Die Lizenz gilt unbegrenzt und ist an deine Geräte-ID gebunden. Trag sie hier ein und fordere deinen Schlüssel an – du bekommst ihn direkt zurück und gibst ihn in Loki ein.</p>
+    </div>
+
+    <div class="kauf-grid">
+      <section class="kauf-card" aria-labelledby="kauf-title">
+        <div class="kauf-card-head">
+          <div>
+            <h2 id="kauf-title">Loki Lifetime</h2>
+            <p>Alle Funktionen, kein Abo, keine Verlängerung.</p>
+          </div>
+          <div class="kauf-price"><span>9,99 €</span><small>einmalig</small></div>
+        </div>
+
+        <ul class="kauf-list">
+          <li><span class="tick">✓</span> Unbegrenzt gültig – kein Ablaufdatum</li>
+          <li><span class="tick">✓</span> Ein Schlüssel für genau deine Geräte-ID</li>
+          <li><span class="tick">✓</span> Funktioniert danach offline, ohne Konto</li>
+          <li><span class="tick">✓</span> Chats, Status, Anrufe und Kontakte bleiben lokal</li>
+        </ul>
+
+        <div class="kauf-sep"></div>
+
+        <form class="kauf-form" id="request-form" novalidate>
+          <label class="field">
+            <span>Geräte-ID aus Loki</span>
+            <input id="device" maxlength="12" autocapitalize="characters" autocomplete="off"
+              spellcheck="false" placeholder="ABCD-EFGH" />
+          </label>
+          <label class="field">
+            <span>E-Mail für die Antwort (optional)</span>
+            <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="du@example.com" />
+          </label>
+          <p class="kauf-hint">
+            Die Geräte-ID steht auf dem Sperrbildschirm der Loki-App. Noch keine App?
+            <a href="https://github.com/agrammstein53-ui/loki-messenger/releases/download/apk/loki-messenger.apk">APK herunterladen</a>.
+          </p>
+          <p class="kauf-error" id="error" hidden></p>
+          <button class="btn primary kauf-button" type="submit">Lizenz anfragen – 9,99 €</button>
+          <p class="kauf-small">
+            Die Anfrage öffnet ein vorausgefülltes GitHub-Issue. Du brauchst dafür ein
+            GitHub-Konto. Der Schlüssel kommt als Antwort und gilt danach offline.
+          </p>
+        </form>
+
+        <div class="kauf-sep"></div>
+        <a class="btn ghost" href="app.html">Ich habe schon einen Schlüssel</a>
+      </section>
+
+      <aside class="kauf-side">
+        <h2>So funktioniert es</h2>
+        <ol class="kauf-steps">
+          <li>
+            <span class="step-no">1</span>
+            <div>
+              <strong>Geräte-ID ablesen</strong>
+              <small>Loki installieren, öffnen und die achtstellige ID auf dem Sperrbildschirm kopieren.</small>
+            </div>
+          </li>
+          <li>
+            <span class="step-no">2</span>
+            <div>
+              <strong>Lizenz anfragen</strong>
+              <small>Geräte-ID eintragen und die Anfrage abschicken. Zahlung und Schlüssel klärst du direkt mit dem Entwickler.</small>
+            </div>
+          </li>
+          <li>
+            <span class="step-no">3</span>
+            <div>
+              <strong>Schlüssel eingeben</strong>
+              <small>Den Schlüssel im Sperrbildschirm einfügen und „Aktivieren“ tippen – für immer.</small>
+            </div>
+          </li>
+        </ol>
+
+        <div class="kauf-note">
+          <strong>Hinweis:</strong> Der automatische Stripe-Kauf ist vorbereitet, aber der
+          Lizenzserver ist noch nicht veröffentlicht. Deshalb läuft die Anfrage im Moment
+          direkt über das GitHub-Issue. Sobald der Server live ist, wird der Kauf automatisch.
+        </div>
+
+        <div class="kauf-links">
+          <a href="index.html#fragen">Häufige Fragen</a>
+          <a href="https://github.com/agrammstein53-ui/loki-messenger/issues" target="_blank" rel="noopener">Alle Anfragen</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <div class="foot-brand">
+      <span class="logo small">L</span>
+      <div><strong>Loki Messenger</strong><span>Version 1.0 · Lifetime-Lizenz</span></div>
+    </div>
+    <div class="foot-links">
+      <a href="index.html#funktionen">Funktionen</a>
+      <a href="index.html#lizenz">Lizenz</a>
+      <a href="index.html">Start</a>
+    </div>
+    <p class="foot-note">Lifetime · gerätegebunden · offline nutzbar.</p>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var form = document.getElementById('request-form');
+      var deviceInput = document.getElementById('device');
+      var emailInput = document.getElementById('email');
+      var errorBox = document.getElementById('error');
+
+      function normalizeDevice(value) {
+        return String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      }
+
+      function formatDevice(value) {
+        var id = normalizeDevice(value);
+        if (id.length !== 8) return id;
+        return id.slice(0, 4) + '-' + id.slice(4);
+      }
+
+      function showError(message) {
+        errorBox.hidden = false;
+        errorBox.textContent = message;
+      }
+
+      function hideError() {
+        errorBox.hidden = true;
+      }
+
+      var params = new URLSearchParams(location.search);
+      var fromApp = normalizeDevice(params.get('device') || '');
+      if (fromApp.length === 8) deviceInput.value = formatDevice(fromApp);
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        hideError();
+
+        var deviceId = normalizeDevice(deviceInput.value);
+        var email = emailInput.value.trim();
+
+        if (deviceId.length !== 8) {
+          showError('Die Geräte-ID hat 8 Zeichen, z. B. ABCD-EFGH. Du findest sie im Sperrbildschirm von Loki.');
+          deviceInput.focus();
+          return;
+        }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          showError('Die E-Mail-Adresse ist ungültig. Du kannst das Feld auch leer lassen.');
+          emailInput.focus();
+          return;
+        }
+
+        var title = 'Lizenzanfrage ' + formatDevice(deviceId);
+        var body = [
+          'Hallo,',
+          '',
+          'ich möchte eine Lifetime-Lizenz für Loki.',
+          '',
+          'Geräte-ID: ' + formatDevice(deviceId),
+          email ? 'E-Mail: ' + email : 'E-Mail: –',
+          '',
+          'Bitte schickt mir den Lizenzschlüssel und die Zahlungsinformationen.',
+        ].join('\n');
+
+        var url = 'https://github.com/agrammstein53-ui/loki-messenger/issues/new'
+          + '?title=' + encodeURIComponent(title)
+          + '&body=' + encodeURIComponent(body);
+
+        window.open(url, '_blank', 'noopener');
+      });
+    })();
+  </script>
+</body>
+</html>
